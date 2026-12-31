@@ -1,0 +1,22 @@
+! Base configuration for all routers and switches (lab passwords only)
+! Change the hostname on each device
+enable
+configure terminal
+hostname Core-SW1
+no ip domain-lookup
+ip domain-name company.local
+enable secret Cisco@123
+service password-encryption
+username admin secret Admin@123
+crypto key generate rsa
+! When asked for the key size, type: 2048
+ip ssh version 2
+line console 0
+ login local
+ logging synchronous
+line vty 0 15
+ login local
+ transport input ssh
+end
+write memory
+! Routers only: run "no shutdown" on every connected interface
