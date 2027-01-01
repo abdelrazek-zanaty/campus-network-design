@@ -1,0 +1,55 @@
+! Phase 4: DHCP, DNS, Web and Wi-Fi
+! One DHCP server serves all VLANs, so both cores forward the requests to it.
+
+! ===== Core-SW1 and Core-SW2 (same commands on both) =====
+enable
+configure terminal
+interface vlan 10
+ ip helper-address 192.168.80.10
+interface vlan 20
+ ip helper-address 192.168.80.10
+interface vlan 30
+ ip helper-address 192.168.80.10
+interface vlan 40
+ ip helper-address 192.168.80.10
+interface vlan 50
+ ip helper-address 192.168.80.10
+interface vlan 60
+ ip helper-address 192.168.80.10
+interface vlan 70
+ ip helper-address 192.168.80.10
+interface vlan 90
+ ip helper-address 192.168.80.10
+interface vlan 100
+ ip helper-address 192.168.80.10
+end
+write memory
+
+! ===== Server addresses (Desktop > IP Configuration) =====
+! Mask 255.255.255.0, gateway 192.168.80.1, DNS 192.168.80.11
+! DHCP 192.168.80.10
+! DNS  192.168.80.11
+! Web  192.168.80.12
+
+! ===== DHCP server (Services > DHCP > On) =====
+! Mask 255.255.255.0, DNS 192.168.80.11, max users 200
+! Pool name / Gateway / Start IP
+! VLAN10 / 192.168.10.1 / 192.168.10.20
+! VLAN20 / 192.168.20.1 / 192.168.20.20
+! VLAN30 / 192.168.30.1 / 192.168.30.20
+! VLAN40 / 192.168.40.1 / 192.168.40.20
+! VLAN50 / 192.168.50.1 / 192.168.50.20
+! VLAN60 / 192.168.60.1 / 192.168.60.20
+! VLAN70 / 192.168.70.1 / 192.168.70.20
+! VLAN90 / 192.168.90.1 / 192.168.90.20
+! VLAN100 / 192.168.100.1 / 192.168.100.20
+
+! ===== DNS server (Services > DNS > On) =====
+! A record: www.company.local -> 192.168.80.12
+
+! ===== Web server (Services > HTTP) =====
+! HTTP On
+
+! ===== Access points (Config > Port 1) - lab passwords only =====
+! Staff-1, Staff-3: SSID Staff-WiFi, WPA2-PSK, Staff@12345
+! Guest-1, Guest-3: SSID Guest-WiFi, WPA2-PSK, Guest@12345
