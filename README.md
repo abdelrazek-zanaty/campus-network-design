@@ -19,7 +19,7 @@ VLANs, Trunking, Rapid PVST+, LACP EtherChannel, Inter-VLAN Routing, HSRP, OSPF,
 - [x] Phase 2: VLANs, trunks, EtherChannel, STP
 - [x] Phase 3: Inter-VLAN routing, HSRP, OSPF, NAT
 - [x] Phase 4: DHCP, DNS, Web, Wi-Fi
-- [ ] Phase 5: Security
+- [x] Phase 5: Security
 - [ ] Phase 6: Failover tests and screenshots
 
 ## Repository Structure
