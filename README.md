@@ -15,7 +15,7 @@ VLANs, Trunking, Rapid PVST+, LACP EtherChannel, Inter-VLAN Routing, HSRP, OSPF,
 
 ## Project Status
 
-- [ ] Phase 1: Devices, cabling, basic configuration and SSH
+- [x] Phase 1: Devices, cabling, basic configuration and SSH
 - [ ] Phase 2: VLANs, trunks, EtherChannel, STP
 - [ ] Phase 3: Inter-VLAN routing, HSRP, OSPF, NAT
 - [ ] Phase 4: DHCP, DNS, Web, Wi-Fi
