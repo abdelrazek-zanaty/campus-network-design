@@ -1,0 +1,159 @@
+! Phase 2: VLANs, trunks, EtherChannel and Rapid PVST+
+! I split the commands by device so I can apply them one at a time.
+
+
+! ===== All 6 switches =====
+! First I create the same VLANs on every switch, one for each department.
+enable
+configure terminal
+vlan 10
+ name Management
+vlan 20
+ name IT
+vlan 30
+ name HR
+vlan 40
+ name Finance
+vlan 50
+ name Sales
+vlan 60
+ name Marketing
+vlan 70
+ name Procurement
+vlan 80
+ name Servers
+vlan 90
+ name Staff-WiFi
+vlan 99
+ name Net-Mgmt
+vlan 100
+ name Guest-WiFi
+exit
+spanning-tree mode rapid-pvst
+end
+
+
+! ===== Core-SW1 =====
+! I bundle the two links between the cores with LACP and set up the trunks.
+! I made this switch the STP root for VLANs 10-50.
+configure terminal
+interface range g1/0/2-3
+ channel-group 1 mode active
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk native vlan 99
+interface range g1/0/11-14
+ switchport mode trunk
+ switchport trunk native vlan 99
+exit
+spanning-tree vlan 10,20,30,40,50 root primary
+spanning-tree vlan 60,70,80,90,99,100 root secondary
+end
+write memory
+
+
+! ===== Core-SW2 =====
+! Same as Core-SW1, but this one is the root for VLANs 60-100
+! so both cores share the load.
+configure terminal
+interface range g1/0/2-3
+ channel-group 1 mode active
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk native vlan 99
+interface range g1/0/11-14
+ switchport mode trunk
+ switchport trunk native vlan 99
+exit
+spanning-tree vlan 60,70,80,90,99,100 root primary
+spanning-tree vlan 10,20,30,40,50 root secondary
+end
+write memory
+
+
+! ===== SW1 =====
+! Management, HR, Finance and the two access points.
+configure terminal
+interface range g0/1-2
+ switchport mode trunk
+ switchport trunk native vlan 99
+interface range f0/1-3
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+interface range f0/6-8
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+interface range f0/11-13
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+interface f0/23
+ switchport mode access
+ switchport access vlan 90
+ spanning-tree portfast
+interface f0/24
+ switchport mode access
+ switchport access vlan 100
+ spanning-tree portfast
+end
+write memory
+
+
+! ===== SW2 =====
+! IT and Procurement.
+configure terminal
+interface range g0/1-2
+ switchport mode trunk
+ switchport trunk native vlan 99
+interface range f0/1-3
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+interface range f0/6-8
+ switchport mode access
+ switchport access vlan 70
+ spanning-tree portfast
+end
+write memory
+
+
+! ===== SW3 =====
+! Sales, Marketing and the two access points.
+configure terminal
+interface range g0/1-2
+ switchport mode trunk
+ switchport trunk native vlan 99
+interface range f0/1-3
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+interface range f0/6-8
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+interface f0/23
+ switchport mode access
+ switchport access vlan 90
+ spanning-tree portfast
+interface f0/24
+ switchport mode access
+ switchport access vlan 100
+ spanning-tree portfast
+end
+write memory
+
+
+! ===== Server-SW4 =====
+! I connected the servers to their own switch, which has a link to each core.
+configure terminal
+interface range g0/1-2
+ switchport mode trunk
+ switchport trunk native vlan 99
+interface range f0/1-3
+ switchport mode access
+ switchport access vlan 80
+ spanning-tree portfast
+end
+write memory
